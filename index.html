@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Tug of War</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+/* VOICE playful sports-day contest
+   IDEA a school sports field: bunting, hills, chalk centre line
+   PICTURE two cartoon teams heaving on a rope, live
+   COLOUR sky blue, grass green, red vs blue teams, sunny yellow accent
+   TYPE Baloo 2; LAYOUT field on top, keypads below */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#14201a);--ink:light-dark(#1d2a22,#eef3ea);--card:light-dark(#fff,#1f2e25);--mut:light-dark(#5b6b60,#a9b8ad);--red:#e0412f;--blue:#2466d8;--sun:#f5b700}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px max(3vw,12px)}
+h1{font-size:clamp(22px,4vw,34px);margin:0;line-height:1.05}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,button,input{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:2px solid currentColor;background:var(--card);color:var(--ink);padding:0 14px}
+button{cursor:pointer}input{font-size:18px;width:100%;text-transform:uppercase}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pill{font-weight:800;padding:4px 12px;border-radius:99px;background:var(--sun);color:#1d2a22}
+/* field */
+.field{position:relative;height:clamp(200px,40vw,290px);overflow:hidden;background:linear-gradient(#7fc8f8 0%,#bfe6ff 55%,#bfe6ff 56%)}
+:root[data-theme=dark] .field{background:linear-gradient(#1b2a55,#3d4f8a 56%)}
+.sunb{position:absolute;right:8%;top:10%;width:clamp(34px,7vw,56px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff6c4,#ffd23f 60%,#ffb700);box-shadow:0 0 40px #ffd23f}
+.cloud{position:absolute;height:16px;width:60px;background:#fff;border-radius:20px;opacity:.9;animation:drift 38s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:28px;height:28px;left:10px;top:-14px}.cloud::after{width:20px;height:20px;left:32px;top:-9px}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(110vw)}}
+.hills{position:absolute;left:0;right:0;bottom:38%;height:30%;width:100%}
+.grass{position:absolute;left:0;right:0;bottom:0;height:42%;background:repeating-linear-gradient(90deg,#43a64f 0 40px,#3c9a4a 40px 80px)}
+.bunt{position:absolute;left:0;right:0;top:0;height:26px;width:100%}
+.line{position:absolute;left:50%;bottom:0;height:46%;width:6px;margin-left:-3px;background:repeating-linear-gradient(#fff 0 12px,transparent 12px 20px);z-index:1}
+.mark{position:absolute;bottom:3%;width:3px;height:10%;background:#ffffffaa;z-index:1}
+#team{position:absolute;inset:0;z-index:2;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.row{position:absolute;left:0;right:0;bottom:4%;height:50%}
+.rope{position:absolute;left:-60%;right:-60%;top:52%;height:6px;margin-top:-3px;border-radius:3px;background:repeating-linear-gradient(45deg,#b07a3e 0 6px,#8a5a2b 6px 12px)}
+.flag{position:absolute;left:50%;top:52%;width:10px;height:30px;margin-left:-5px;margin-top:-6px;background:var(--sun);border-radius:2px;box-shadow:0 0 0 2px #fff}
+.kid{position:absolute;bottom:0;height:100%;aspect-ratio:3/5;transform-origin:50% 100%}
+.kid svg{width:100%;height:100%;display:block;overflow:visible}
+.kid.b>svg{transform:scaleX(-1)}
+.kid .o{display:none}
+.lose .kid .o{display:inline}.lose .kid .s{display:none}
+.heave .kid{animation:heave .45s ease-out}
+.lose .kid{animation:wobble .5s ease-in-out infinite alternate}
+.won .kid{animation:jump .5s ease-in-out infinite alternate}
+@keyframes heave{40%{transform:rotate(var(--lean))}}
+@keyframes wobble{to{transform:rotate(var(--fwd))}}
+@keyframes jump{to{transform:translateY(-12%)}}
+.r .kid{--lean:-14deg;--fwd:10deg}.bt .kid{--lean:14deg;--fwd:-10deg}
+.dust{position:absolute;bottom:2%;width:18px;height:18px;border-radius:50%;background:#e8d8b8;opacity:0;z-index:3;pointer-events:none;animation:puff .7s ease-out forwards}
+@keyframes puff{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:translateY(-20px) scale(2.2)}}
+.pop{position:absolute;top:18%;font-weight:800;font-size:clamp(22px,5vw,34px);color:#fff;text-shadow:0 2px 0 #0004;z-index:4;pointer-events:none;animation:rise .9s ease-out forwards}
+@keyframes rise{to{transform:translateY(-40px);opacity:0}}
+.score{position:absolute;top:30px;font-weight:800;color:#fff;font-size:16px;padding:2px 10px;border-radius:99px;z-index:4;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score.l{left:10px;background:var(--red)}.score.r{right:10px;background:var(--blue)}
+.cd{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none;font-size:clamp(56px,14vw,110px);font-weight:800;color:#fff;text-shadow:0 4px 0 #0005}
+.cd span{animation:zoom .8s ease-out forwards}
+@keyframes zoom{0%{transform:scale(2);opacity:0}30%{transform:scale(1);opacity:1}100%{opacity:0}}
+.status{text-align:center;color:var(--mut);margin:8px 12px 0;min-height:22px}
+/* players */
+.players{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(8px,2vw,20px);padding:clamp(10px,2vw,20px);max-width:1000px;margin:0 auto}
+.players.solo{grid-template-columns:minmax(0,420px);justify-content:center}
+.p{background:var(--card);border-radius:20px;padding:clamp(10px,2vw,18px);border-top:8px solid var(--c);box-shadow:0 4px 14px #0002}
+.p.red{--c:var(--red)}.p.blue{--c:var(--blue)}
+.p h2{margin:0;font-size:17px;color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q{font-size:clamp(26px,6vw,44px);font-weight:800;text-align:center;line-height:1.1;margin:6px 0;white-space:nowrap}
+.ans{height:52px;border-radius:12px;border:3px solid var(--c);display:grid;place-items:center;font-size:28px;font-weight:800;margin-bottom:10px}
+.ans.bad{animation:shake .35s;background:#e0412f22}.ans.good{background:#3c9a4a44}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pad button{min-height:clamp(44px,9vw,58px);font-size:clamp(18px,4vw,24px);border-color:transparent;background:light-dark(#eef0ea,#2a3b30);padding:0;transition:transform .08s}
+.pad button:active{transform:scale(.92)}
+.pad .go{background:var(--c);color:#fff}
+.pad.off{opacity:.4;pointer-events:none}
+.over{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:20px;z-index:8}
+.over.on{display:grid}
+.box{background:var(--card);border-radius:24px;padding:24px;text-align:center;width:min(100%,380px)}
+.box h3{font-size:36px;margin:0 0 6px;line-height:1.05}
+.box .row2{display:flex;gap:8px;margin-top:10px}.box .row2>*{flex:1}
+.box p{margin:6px 0}.small{font-size:14px;color:var(--mut)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){#team,.cloud,.kid,.pop,.dust,.cd span{transition:none!important;animation:none!important}.ans.bad{animation:none}}
+</style></head><body>
+<header><h1>Math Tug of War</h1>
+<div class="ctl"><span class="pill hide" id="code"></span><select id="lvl" aria-label="Difficulty"><option value="1">Easy (+ −)</option><option value="2" selected>Medium (+ − ×)</option><option value="3">Hard (+ − × ÷)</option></select>
+<button id="snd" aria-pressed="true">Sound on</button><button id="restart">Restart</button><button id="menu">Menu</button></div></header>
+<div class="field" id="field">
+ <div class="sunb"></div><div class="cloud" style="top:16%;animation-delay:-8s"></div><div class="cloud" style="top:30%;animation-delay:-24s;animation-duration:52s"></div>
+ <svg class="hills" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60 Q60 0 140 40 T280 30 T400 20 V60Z" fill="#7cc576"/><path d="M0 60 Q90 20 200 50 T400 40 V60Z" fill="#5db35f"/></svg>
+ <svg class="bunt" viewBox="0 0 400 26" preserveAspectRatio="none" id="bunt"></svg>
+ <div class="grass"></div><div class="line"></div>
+ <div id="team"><div class="row"><div class="rope"></div><div class="flag"></div><div id="kids"></div></div></div>
+ <span class="score l" id="sl">Red 0</span><span class="score r" id="sr">Blue 0</span>
+ <div class="cd" id="cd"></div>
+</div>
+<div class="status" id="status"></div>
+<div class="players" id="players">
+ <div class="p red" id="p0"><h2>Red player</h2><div class="q"></div><div class="ans"></div><div class="pad"></div></div>
+ <div class="p blue" id="p1"><h2>Blue player</h2><div class="q"></div><div class="ans"></div><div class="pad"></div></div>
+</div>
+<div class="over on" id="lobby"><div class="box">
+ <h3>Play</h3>
+ <button id="local" style="width:100%">Two players, this device</button>
+ <p class="small" style="margin-top:14px">Online — each player on their own phone</p>
+ <input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name" style="text-transform:none">
+ <div class="row2"><button id="create">Create game</button></div>
+ <div class="row2"><input id="jc" maxlength="4" placeholder="CODE" aria-label="Game code"><button id="join">Join</button></div>
+ <p class="small" id="lmsg">Connecting…</p>
+</div></div>
+<div class="over" id="over"><div class="box"><h3 id="wt"></h3><p id="ws"></p><button id="again" style="width:100%">Play again</button></div></div>
+<canvas id="fx"></canvas>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const WIN=5,STEP=6,FRONT=29,GAP=8; // % of field width; front kid crosses the centre line exactly at 5 pulls
+const $=s=>document.querySelector(s),team=$('#team');
+let mode='local',pos=0,score=[0,0],last=[0,0],q=[null,null],typed=['',''],done=false,paused=false;
+let mySide=-1,round=1,tok=Math.random().toString(36).slice(2,10),names=['Red','Blue'],oppHere=false;
+
+/* ---------- characters ---------- */
+const skins=['#f2c9a0','#c68a5a','#8d5a3b'],hairs=['#2b1d14','#6b3e1f','#e0a43a'];
+const kid=(shirt,i)=>{const sk=skins[i%3],hr=hairs[(i+1)%3];return`<svg viewBox="0 0 60 100">
+<ellipse cx="30" cy="98" rx="18" ry="3" fill="#0003"/>
+<path d="M24 62 L14 96 M30 62 L36 96" stroke="#2d3a4a" stroke-width="8" stroke-linecap="round"/>
+<path d="M10 97h10M32 97h10" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+<path d="M18 36 Q30 30 38 38 L34 64 L20 64Z" fill="${shirt}"/><path d="M22 44h12" stroke="#fff8" stroke-width="3"/>
+<path d="M34 42 L54 52" stroke="${sk}" stroke-width="7" stroke-linecap="round"/><path d="M26 44 L50 54" stroke="${shirt}" stroke-width="7" stroke-linecap="round"/>
+<circle cx="52" cy="52" r="4" fill="${sk}"/>
+<circle cx="28" cy="22" r="13" fill="${sk}"/><path d="M15 20 Q18 6 30 8 Q42 8 41 20 Q34 14 22 16Z" fill="${hr}"/>
+<circle cx="33" cy="22" r="2" fill="#222"/><circle cx="38" cy="22" r="2" fill="#222"/>
+<path class="s" d="M31 28 Q35 31 39 28" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>
+<ellipse class="o" cx="35" cy="29" rx="2.5" ry="3" fill="#222"/>
+<circle cx="40" cy="26" r="2.4" fill="#ff8a8a88"/></svg>`};
+{let s='';for(let i=0;i<3;i++){s+=`<div class="kid r" data-t="0" style="left:${50-FRONT-i*GAP}%;translate:-50% 0">${kid('#e0412f',i)}</div>`;
+ s+=`<div class="kid b" data-t="1" style="left:${50+FRONT+i*GAP}%;translate:-50% 0">${kid('#2466d8',i+1)}</div>`}
+ $('#kids').innerHTML=`<div class="r" id="t0">${s.split('</div>').filter(x=>x.includes('data-t="0"')).map(x=>x+'</div>').join('')}</div><div class="bt" id="t1">${s.split('</div>').filter(x=>x.includes('data-t="1"')).map(x=>x+'</div>').join('')}</div>`}
+{let b='<path d="M0 2 Q200 30 400 2" stroke="#fff" stroke-width="1.5" fill="none"/>';const c=['#e0412f','#f5b700','#2466d8','#3c9a4a'];for(let i=0;i<20;i++){const x=i*20+4,y=2+28*Math.sin(Math.PI*(x+6)/400)*0.95;b+=`<path d="M${x} ${y-2} l12 0 l-6 ${12}z" fill="${c[i%4]}"/>`}$('#bunt').innerHTML=b}
+/* ---------- sound ---------- */
+let ac=null,sound=true;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
+function tone(f,d,type='sine',v=.2,f2,at=0){if(!sound||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={ok:()=>{tone(660,.12,'triangle',.25);tone(990,.18,'triangle',.22,null,.08)},bad:()=>tone(180,.3,'sawtooth',.15,110),
+ pull:()=>tone(300,.25,'square',.06,120),tick:()=>tone(520,.12,'square',.12),go:()=>tone(880,.35,'square',.14),key:()=>tone(1200,.03,'sine',.05),
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.25,null,i*.14)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.2,null,i*.16))};
+document.addEventListener('pointerdown',audio,{capture:true});
+$('#snd').onclick=()=>{sound=!sound;$('#snd').textContent=sound?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',sound)};
+/* ---------- effects ---------- */
+const field=$('#field');
+function pop(side,txt){const e=document.createElement('div');e.className='pop';e.textContent=txt;e.style[side?'right':'left']='22%';field.appendChild(e);setTimeout(()=>e.remove(),950)}
+function dust(side){for(let i=0;i<3;i++){const e=document.createElement('div');e.className='dust';const x=50+(side?1:-1)*(FRONT+i*GAP)+pos*STEP;e.style.left=`calc(${x}% - 9px)`;e.style.animationDelay=i*60+'ms';field.appendChild(e);setTimeout(()=>e.remove(),900)}}
+function heave(side){const t=$('#t'+side);t.classList.remove('heave');void t.offsetWidth;t.classList.add('heave')}
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confetti(col){cv.width=innerWidth;cv.height=innerHeight;const cs=[col,'#f5b700','#fff','#3c9a4a'];parts=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6,s:4+Math.random()*5,c:cs[Math.random()*4|0]}));cancelAnimationFrame(raf);let n=0;
+ const step=()=>{cx.clearRect(0,0,cv.width,cv.height);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.r+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}if(++n<220)raf=requestAnimationFrame(step);else cx.clearRect(0,0,cv.width,cv.height)};
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)step()}
+function clearFx(){cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height);$('#t0').className='r';$('#t1').className='bt'}
+/* ---------- game ---------- */
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function make(){
+ const L=+$('#lvl').value,ops=['+','−','×','÷'].slice(0,L+1),op=ops[r(0,ops.length-1)];let a,b;
+ if(op==='+'){a=r(1,L*10+10);b=r(1,L*10+10);return{t:`${a} + ${b}`,v:a+b}}
+ if(op==='−'){a=r(2,L*10+10);b=r(1,a);return{t:`${a} − ${b}`,v:a-b}}
+ if(op==='×'){a=r(2,L>2?12:9);b=r(2,L>2?12:9);return{t:`${a} × ${b}`,v:a*b}}
+ b=r(2,10);const v=r(2,10);return{t:`${b*v} ÷ ${b}`,v}
+}
+// Single source of truth: rope position = Blue's correct answers − Red's. Negative = toward Red (left).
+function render(){
+ pos=Math.max(-WIN,Math.min(WIN,score[1]-score[0]));
+ team.style.transform=`translateX(${pos*STEP}%)`;
+ $('#sl').textContent=names[0]+' '+score[0];$('#sr').textContent=names[1]+' '+score[1];
+ for(const s of [0,1])if(score[s]>last[s]){heave(s);dust(s);pop(s,'+1');sfx.pull()}
+ last=[score[0],score[1]];
+ if(!done&&Math.abs(pos)>=WIN)finish(pos<0?0:1);
+}
+function ask(p){q[p]=make();typed[p]='';const el=$('#p'+p);el.querySelector('.q').textContent=q[p].t+' = ?';el.querySelector('.ans').textContent=''}
+function flash(p,c){const a=$('#p'+p+' .ans');a.classList.remove('good','bad');void a.offsetWidth;a.classList.add(c);setTimeout(()=>a.classList.remove(c),400)}
+function finish(w){
+ done=true;const l=1-w;$('#t'+w).className=(w?'bt':'r')+' won';$('#t'+l).className=(l?'bt':'r')+' lose';
+ const meWin=mode!=='online'||w===mySide;setTimeout(()=>{(meWin?sfx.win:sfx.lose)();confetti(w?'#2466d8':'#e0412f')},300);
+ setTimeout(()=>{$('#wt').textContent=(mode==='online'?(w===mySide?'You win!':'You lose!'):names[w]+' wins!');$('#wt').style.color=w?'var(--blue)':'var(--red)';
+  $('#ws').textContent=`${names[l]} was pulled across the middle line. Score ${score[0]} – ${score[1]}.`;$('#over').classList.add('on')},1400);
+}
+function canPlay(p){return !done&&!paused&&(mode==='local'||(p===mySide&&oppHere))}
+function submit(p){
+ if(!canPlay(p)||typed[p]==='')return;
+ if(+typed[p]===q[p].v){score[p]++;flash(p,'good');sfx.ok();if(mode==='online')pub();render();if(done)return}
+ else{flash(p,'bad');sfx.bad()}
+ ask(p);
+}
+function press(p,k){if(!canPlay(p))return;if(k==='ok')return submit(p);sfx.key();if(k==='del')typed[p]=typed[p].slice(0,-1);else if(typed[p].length<4)typed[p]+=k;$('#p'+p+' .ans').textContent=typed[p]}
+for(const p of [0,1]){
+ const pad=$('#p'+p+' .pad');pad.innerHTML=['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k=>`<button data-k="${k}" class="${k==='ok'?'go':''}" aria-label="${k==='del'?'Delete':k==='ok'?'Submit':k}">${k==='del'?'⌫':k==='ok'?'✓':k}</button>`).join('');
+ pad.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();press(p,b.dataset.k)}});
+ pad.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=e.target.closest('button');if(b)press(p,b.dataset.k)}});
+}
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;audio();
+ if(mode==='online'){if(mySide<0)return;const d=e.key;if(/^\d$/.test(d))press(mySide,d);else if(d==='Enter'||d===' '){e.preventDefault();press(mySide,'ok')}else if(d==='Backspace')press(mySide,'del');return}
+ if(e.code.startsWith('Numpad')){const d=e.code.slice(6);if(/^\d$/.test(d))press(1,d);else if(d==='Enter')press(1,'ok');else if(d==='Decimal')press(1,'del')}
+ else if(/^Digit\d$/.test(e.code))press(0,e.code.slice(5));else if(e.code==='Space'){e.preventDefault();press(0,'ok')}else if(e.code==='Backspace')press(0,'del');
+});
+let cdT=[];
+function countdown(){cdT.forEach(clearTimeout);cdT=[];paused=true;const cd=$('#cd');
+ ['3','2','1','GO!'].forEach((t,i)=>cdT.push(setTimeout(()=>{cd.innerHTML=`<span>${t}</span>`;(i<3?sfx.tick:sfx.go)();if(i===3)paused=false},i*700)));
+ cdT.push(setTimeout(()=>cd.innerHTML='',3200))}
+function newRound(){score=[0,0];last=[0,0];done=false;clearFx();$('#over').classList.remove('on');ask(0);ask(1);render();if(mode==='local')countdown();else{paused=false;cdT.forEach(clearTimeout);$('#cd').innerHTML=''}}
+// ---------- local ----------
+function startLocal(){leaveNet();mode='local';names=['Red','Blue'];mySide=-1;$('#players').className='players';$('#p0').classList.remove('hide');$('#p1').classList.remove('hide');
+ $('#p0 h2').textContent='Red player';$('#p1 h2').textContent='Blue player';$('#p0 .pad').classList.remove('off');$('#p1 .pad').classList.remove('off');
+ $('#code').classList.add('hide');$('#status').textContent='Red: number keys + Space · Blue: number pad + Enter';$('#lobby').classList.remove('on');newRound()}
+// ---------- online (PeerJS) ----------
+let peer=null,conn=null;
+function myName(){return ($('#nm').value.trim()||'Player').slice(0,12)}
+function pub(){if(conn&&conn.open)conn.send({t:'s',name:myName(),score:score[mySide]??0,round,lvl:$('#lvl').value})}
+function leaveNet(){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null;oppHere=false}
+function go(code,host){
+ if(typeof Peer==='undefined'){$('#lmsg').textContent='Could not load the online engine. Check your internet.';return}
+ code=code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(code.length<4){$('#lmsg').textContent='Enter the 4-letter code.';return}
+ leaveNet();mode='online';round=1;mySide=host?0:1;oppHere=false;names=['Red','Blue'];names[mySide]=myName();newRound();
+ $('#lmsg').textContent=host?'Creating game…':'Joining…';
+ const id='mathtug-'+code.toLowerCase();
+ peer=host?new Peer(id):new Peer();
+ peer.on('error',e=>{const m=e.type==='unavailable-id'?'That code is busy — create again.':e.type==='peer-unavailable'?'No game with that code. Check it and try again.':'Connection problem ('+e.type+').';
+  $('#lmsg').textContent=m;$('#status').textContent=m;if(!oppHere)$('#lobby').classList.add('on')});
+ peer.on('open',()=>{
+  $('#code').textContent='Code '+code;$('#code').classList.remove('hide');$('#lobby').classList.remove('on');layout();ask(mySide);
+  if(host){$('#status').textContent='Waiting for a friend… share code '+code;peer.on('connection',c=>{if(conn&&conn.open){c.on('open',()=>c.close());return}wire(c)})}
+  else{$('#status').textContent='Connecting…';wire(peer.connect(id,{reliable:true}))}
+  update();
+ });
+}
+function wire(c){
+ conn=c;
+ c.on('open',()=>{oppHere=true;pub();update()});
+ c.on('data',d=>{if(!d||d.t!=='s')return;const o=1-mySide;names[o]=String(d.name||'Player').slice(0,12);const ro=+d.round||1;
+  if(ro>round){round=ro;newRound();pub()}
+  if(ro===round)score[o]=Math.max(0,Math.min(99,+d.score||0));
+  if(mySide===1&&d.lvl&&d.lvl!==$('#lvl').value)$('#lvl').value=d.lvl;
+  update()});
+ c.on('close',()=>{oppHere=false;conn=null;$('#status').textContent='Your friend left. Menu → create a new game.';update()});
+}
+function update(){
+ for(const s of [0,1])$('#p'+s+' h2').textContent=names[s]+(s===mySide?' (you)':'');
+ if(oppHere&&!done)$('#status').textContent='Go! Answer fast to pull the rope.';
+ $('#p'+mySide+' .pad').classList.toggle('off',!oppHere);render();
+}
+function layout(){
+ $('#players').className='players solo';
+ for(const s of [0,1])$('#p'+s).classList.toggle('hide',s!==mySide);
+}
+$('#local').onclick=startLocal;
+$('#create').onclick=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';go(Array.from({length:4},()=>A[r(0,A.length-1)]).join(''),true)};
+$('#join').onclick=()=>go($('#jc').value,false);
+$('#jc').addEventListener('keydown',e=>{if(e.key==='Enter')go($('#jc').value,false)});
+$('#menu').onclick=()=>{$('#over').classList.remove('on');$('#lobby').classList.add('on')};
+function again(){if(mode==='online'){round++;newRound();pub();update()}else newRound()}
+$('#restart').onclick=again;$('#again').onclick=again;
+$('#lvl').onchange=()=>{if(mode==='online')again();else newRound()};
+try{const nm=localStorage.getItem('tug-name');if(nm)$('#nm').value=nm}catch(e){}
+$('#nm').addEventListener('change',()=>{try{localStorage.setItem('tug-name',myName())}catch(e){}});
+score=[0,0];last=[0,0];ask(0);ask(1);render();
+$('#lmsg').textContent='Create a game, then send the code to your friend.';
+}
+</script></body></html>
